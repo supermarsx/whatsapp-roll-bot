@@ -52,7 +52,7 @@ async function loadOtpStore(parsedConfig: any) {
  */
 function printUsage() {
   console.log('WhatsApp Roll Bot CLI');
-  console.log('Usage: node dist/index.js <command> [args]');
+  console.log('Usage: node dist/src/cli.js <command> [args]');
   console.log('Commands:');
   console.log('  start                 Start the bot (same as node dist/bot.js)');
   console.log('  manage                Start the bot in management mode');
@@ -232,12 +232,12 @@ export async function runCLI(argv: string[], cfgPath = 'config.json') {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const b = require('./bot') as any;
     if (cmd === 'manage') process.argv.push('--manage');
-    b.start().catch((err: any) => {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const logger = require('./logger').default;
-      logger.error('CLI start failed:', err);
-      // don't exit here; return non-zero code
-    });
+    try {
+      await b.start();
+    } catch (error) {
+      console.error('CLI start failed:', error);
+      return 1;
+    }
     return 0;
   }
 
@@ -253,10 +253,10 @@ export async function runCLI(argv: string[], cfgPath = 'config.json') {
 async function main() {
   try {
     const code = await runCLI(process.argv.slice(2));
-    process.exit(code);
+    process.exitCode = code;
   } catch (err) {
     console.error('CLI error:', err);
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 
