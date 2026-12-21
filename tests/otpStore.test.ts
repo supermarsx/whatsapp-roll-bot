@@ -16,7 +16,12 @@ describe('EncryptedOtpStore', () => {
   });
 
   test('generate, save, load, verify lifecycle', async () => {
-    const store = new EncryptedOtpStore({ dataDir: fixtureDir, keyHex: key, otpTTL: 60, otpLength: 4 });
+    const store = new EncryptedOtpStore({
+      dataDir: fixtureDir,
+      keyHex: key,
+      otpTTL: 60,
+      otpLength: 4,
+    });
     await store.load();
     const { code } = await store.generate('alice@c.us');
     expect(code).toHaveLength(4);

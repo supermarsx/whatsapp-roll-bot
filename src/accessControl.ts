@@ -285,9 +285,9 @@ export default function createAccessControl(cfg?: AccessConfig) {
     // previous behaviour where an empty whitelist means allow, otherwise require a match.
     const hasAnyWhitelist = Boolean(
       (whitelist.commands || []).length ||
-        (whitelist.contacts || []).length ||
-        (whitelist.groups || []).length ||
-        (whitelist.prefixes || []).length,
+      (whitelist.contacts || []).length ||
+      (whitelist.groups || []).length ||
+      (whitelist.prefixes || []).length,
     );
 
     if (mode === 'whitelist') {
