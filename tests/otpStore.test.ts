@@ -1,30 +1,28 @@
 import EncryptedOtpStore from '../src/otpStore';
 import fs from 'fs';
 import crypto from 'crypto';
+import { tmpdir } from 'os';
+import path from 'path';
 
-const tmpDir = 'data/tmp-otp-test';
+let fixtureDir: string;
 const key = crypto.randomBytes(32).toString('hex');
 
 describe('EncryptedOtpStore', () => {
-  beforeAll(async () => {
-    await fs.promises.mkdir(tmpDir, { recursive: true });
+  beforeEach(async () => {
+    fixtureDir = await fs.promises.mkdtemp(path.join(tmpdir(), 'roll-bot-otp-'));
   });
-  afterAll(async () => {
-    try {
-      await fs.promises.rm(tmpDir, { recursive: true, force: true });
-    } catch (e) {
-      // ignore
-    }
+  afterEach(async () => {
+    await fs.promises.rm(fixtureDir, { recursive: true, force: true });
   });
 
   test('generate, save, load, verify lifecycle', async () => {
-    const store = new EncryptedOtpStore({ dataDir: tmpDir, keyHex: key, otpTTL: 60, otpLength: 4 });
+    const store = new EncryptedOtpStore({ dataDir: fixtureDir, keyHex: key, otpTTL: 60, otpLength: 4 });
     await store.load();
     const { code } = await store.generate('alice@c.us');
     expect(code).toHaveLength(4);
     // new instance should load the same code
     const store2 = new EncryptedOtpStore({
-      dataDir: tmpDir,
+      dataDir: fixtureDir,
       keyHex: key,
       otpTTL: 60,
       otpLength: 4,
@@ -38,7 +36,7 @@ describe('EncryptedOtpStore', () => {
 
   test('cleanup removes expired entries', async () => {
     const shortStore = new EncryptedOtpStore({
-      dataDir: tmpDir,
+      dataDir: fixtureDir,
       keyHex: key,
       otpTTL: 1,
       otpLength: 3,

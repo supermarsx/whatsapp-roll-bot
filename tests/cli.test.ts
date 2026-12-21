@@ -1,38 +1,39 @@
 import fs from 'fs/promises';
-import fsSync from 'fs';
+import { tmpdir } from 'os';
 import path from 'path';
 import { runCLI as importedRunCLI } from '../src/cli';
 
 describe('CLI', () => {
-  const cfgPath = path.join(process.cwd(), 'config.json');
-  const backupCfg = fsSync.existsSync(cfgPath) ? fsSync.readFileSync(cfgPath, 'utf8') : null;
+  let fixtureDir: string;
+  let cfgPath: string;
 
-  afterAll(() => {
-    if (backupCfg !== null) fsSync.writeFileSync(cfgPath, backupCfg, 'utf8');
+  beforeEach(async () => {
+    fixtureDir = await fs.mkdtemp(path.join(tmpdir(), 'roll-bot-cli-'));
+    cfgPath = path.join(fixtureDir, 'config.json');
+  });
+
+  afterEach(async () => {
+    await fs.rm(fixtureDir, { recursive: true, force: true });
   });
 
   test('help flag prints usage and returns 0', async () => {
-    const rc = await importedRunCLI(['-h']);
+    const rc = await importedRunCLI(['-h'], cfgPath);
     expect(rc).toBe(0);
   });
 
   test('unknown command returns non-zero', async () => {
-    const rc = await importedRunCLI(['no-such-cmd']);
+    const rc = await importedRunCLI(['no-such-cmd'], cfgPath);
     expect(rc).toBe(2);
   });
 
   test('purge-logs on empty config returns 0', async () => {
-    // ensure config.json exists minimal
-    const minimal = { paths: { logsDir: 'tests/tmp-logs' }, logging: { retainDays: 7 } };
+    const logsDir = path.join(fixtureDir, 'logs');
+    const minimal = { paths: { logsDir }, logging: { retainDays: 7 } };
     await fs.writeFile(cfgPath, JSON.stringify(minimal, null, 2), 'utf8');
-    const tmpDir = path.join(process.cwd(), 'tests', 'tmp-logs');
-    if (fsSync.existsSync(tmpDir)) await fs.rm(tmpDir, { recursive: true, force: true });
-    await fs.mkdir(tmpDir, { recursive: true });
+    await fs.mkdir(logsDir);
 
-    const rc = await importedRunCLI(['purge-logs']);
+    const rc = await importedRunCLI(['purge-logs'], cfgPath);
     expect(rc).toBe(0);
-
-    await fs.rm(tmpDir, { recursive: true, force: true });
   });
 
   test('list-groups uses running bot store', async () => {
@@ -51,7 +52,7 @@ describe('CLI', () => {
     const log = jest.spyOn(console, 'log').mockImplementation(() => {});
     const err = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    const rc = await runCLI(['list-groups']);
+    const rc = await runCLI(['list-groups'], cfgPath);
     expect(rc).toBe(0);
     expect(log).toHaveBeenCalled();
     const out = log.mock.calls.map((c: any[]) => c.join(' ')).join('\n');
@@ -78,7 +79,7 @@ describe('CLI', () => {
     const log = jest.spyOn(console, 'log').mockImplementation(() => {});
     const err = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    const rc = await runCLI(['list-contacts']);
+    const rc = await runCLI(['list-contacts'], cfgPath);
     expect(rc).toBe(0);
     expect(log).toHaveBeenCalled();
     const out = log.mock.calls.map((c: any[]) => c.join(' ')).join('\n');
@@ -95,7 +96,7 @@ describe('CLI', () => {
     await fs.writeFile(cfgPath, JSON.stringify(disabled, null, 2), 'utf8');
 
     const err = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const rc = await importedRunCLI(['start']);
+    const rc = await importedRunCLI(['start'], cfgPath);
     expect(rc).toBe(2);
     expect(err).toHaveBeenCalledWith(
       'CLI management commands are disabled by configuration (cli.managementEnabled=false)',
@@ -112,7 +113,7 @@ describe('CLI', () => {
     jest.doMock('../src/bot', () => ({ start: mockStart }));
     const { runCLI } = require('../src/cli');
 
-    const rc = await runCLI(['start']);
+    const rc = await runCLI(['start'], cfgPath);
     expect(rc).toBe(0);
     expect(mockStart).toHaveBeenCalled();
   });
@@ -126,7 +127,7 @@ describe('CLI', () => {
     const { runCLI } = require('../src/cli');
 
     const err = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const rc = await runCLI(['list-groups']);
+    const rc = await runCLI(['list-groups'], cfgPath);
     expect(rc).toBe(2);
     expect(err.mock.calls.some(c => c.join(' ').includes('No running bot store found'))).toBe(true);
     err.mockRestore();
@@ -141,7 +142,7 @@ describe('CLI', () => {
     const { runCLI } = require('../src/cli');
 
     const err = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const rc = await runCLI(['list-contacts']);
+    const rc = await runCLI(['list-contacts'], cfgPath);
     expect(rc).toBe(2);
     expect(err.mock.calls.some(c => c.join(' ').includes('No running bot store found'))).toBe(true);
     err.mockRestore();

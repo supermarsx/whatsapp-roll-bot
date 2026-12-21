@@ -216,7 +216,9 @@ export function getReplyForText(text: string): Reply | null {
   // Delegate roll parsing to the command parser which already validates format
   const parsed = parseRollCommand(trimmed);
   if (parsed !== null) {
+    if (!commandsEnabled?.roll) return null;
     const { rolls, sides } = parsed;
+    if (rolls < 1) return null;
     // enforce dice config
     const minSides = Number(diceCfg.minSides || 2);
     const maxSides = Number(diceCfg.maxSides || 100);

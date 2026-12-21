@@ -78,7 +78,7 @@ function printUsage() {
  * @param {string[]} argv - Array of CLI arguments (typically `process.argv.slice(2)`).
  * @returns {Promise<number>} Exit code (0 = success, non-zero = error).
  */
-export async function runCLI(argv: string[]) {
+export async function runCLI(argv: string[], cfgPath = 'config.json') {
   const args = argv || [];
   if (args.length === 0 || args[0] === 'help' || args[0] === '--help' || args[0] === '-h') {
     printUsage();
@@ -86,7 +86,6 @@ export async function runCLI(argv: string[]) {
   }
 
   const cmd = args[0];
-  const cfgPath = 'config.json';
   const parsed = await readConfig(cfgPath);
 
   // Management commands (starting/controlling the bot) can be disabled via
