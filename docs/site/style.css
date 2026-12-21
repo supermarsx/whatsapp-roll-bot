@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark;
+  --bg: #0c1716;
+  --panel: #132621;
+  --line: #34584b;
+  --text: #e9f4ed;
+  --muted: #bfd2c7;
+  --mint: #73e5b3;
+  --warn: #f7d391;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.65 system-ui, sans-serif; }
+a { color: var(--mint); }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.skip { position: absolute; transform: translateY(-200%); padding: .5rem; background: var(--panel); }
+.skip:focus { transform: none; }
+header { padding: .9rem clamp(1rem, 5vw, 4rem); border-bottom: 1px solid var(--line); font-size: 1.2rem; font-weight: 680; }
+header span { color: var(--mint); margin-right: .4rem; }
+header small { color: var(--muted); font-weight: 420; margin-left: .5rem; }
+.layout { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 49rem); max-width: 76rem; margin: auto; gap: clamp(1.2rem, 4vw, 3rem); padding: clamp(1rem, 4vw, 2.4rem); }
+aside { align-self: start; position: sticky; top: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: .65rem; padding: 1rem; }
+nav a { display: block; padding: .38rem 0; }
+input { width: 100%; margin-top: .35rem; padding: .55rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: .3rem; font: inherit; }
+#status:empty { display: none; }
+h1, h2 { line-height: 1.16; }
+h1 { margin-top: .1rem; font-size: clamp(2rem, 6vw, 3.8rem); }
+section { margin: 1.6rem 0; scroll-margin-top: 1rem; }
+.warning { border: 1px solid var(--warn); border-left-width: .3rem; border-radius: .4rem; background: #2a2317; padding: .9rem 1.1rem; }
+.warning h2 { color: var(--warn); margin-top: .2rem; }
+pre { overflow: auto; background: var(--panel); padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; }
+code { color: var(--mint); }
+dd { margin: 0 0 .55rem; color: var(--muted); }
+@media (max-width: 690px) { .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } }
+[hidden] { display: none !important; }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local testing, dice commands, and account safety for WhatsApp Roll Bot.">
+  <title>Field guide · WhatsApp Roll Bot</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="search.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header><span aria-hidden="true">⚄</span> WhatsApp Roll Bot <small>Field guide</small></header>
+  <div class="layout">
+    <aside aria-label="Guide navigation">
+      <label for="search">Find in guide</label>
+      <input id="search" type="search" autocomplete="off" placeholder="e.g. dice or account">
+      <p id="status" role="status"></p>
+      <nav aria-label="Sections">
+        <a href="#account">Account risk</a>
+        <a href="#local">Local testing</a>
+        <a href="#dice">Dice commands</a>
+        <a href="#config">Configuration</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#development">Development</a>
+      </nav>
+    </aside>
+    <main id="content">
+      <h1>Roll dice. Test locally.</h1>
+      <p>A small TypeScript tabletop bot. The dice parser can run without connecting to WhatsApp.</p>
+      <section id="account" class="warning">
+        <h2>Unofficial interface: account risk</h2>
+        <p>Roll Bot uses Baileys. It is not using an official or supported WhatsApp API. Linking it may restrict or temporarily or permanently ban the associated account or number. It can stop working without notice. There is no ban-proof setup.</p>
+        <a href="https://faq.whatsapp.com/378279804439436/?locale=en_US">Read WhatsApp's linked-device guidance</a>
+      </section>
+      <section id="local">
+        <h2>Local testing</h2>
+        <p>Use Node.js 24 and npm. The following tests do not pair or send messages.</p>
+        <pre><code>npm ci
+npm test -- --runTestsByPath tests/roll.test.ts tests/handler.test.ts
+npm run build</code></pre>
+        <p>Do not use the running bot as a smoke test. Starting it opens the connector.</p>
+      </section>
+      <section id="dice">
+        <h2>Dice commands</h2>
+        <dl>
+          <dt><code>!d20</code></dt><dd>Roll one twenty-sided die.</dd>
+          <dt><code>!roll 3d6</code></dt><dd>Roll three six-sided dice when multi-roll is enabled.</dd>
+          <dt><code>!help</code></dt><dd>Show configured commands.</dd>
+        </dl>
+      </section>
+      <section id="config">
+        <h2>Configuration</h2>
+        <p>The <a href="https://github.com/supermarsx/whatsapp-roll-bot/blob/main/config.example.json">sample configuration</a> shows the command, dice, rate-limit, logging, and file path options. Keep actual config, logs, auth files and backups private. Do not share a QR, pairing code, phone number, or session files.</p>
+      </section>
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <p>For local errors, report Node and npm versions with a fictional command or failing test. If the account is restricted or unlinked, stop the bot and consult the official WhatsApp app and help center. Do not try to evade platform restrictions.</p>
+      </section>
+      <section id="development">
+        <h2>Development</h2>
+        <p>Check types, tests, lint, and the build before modifying the parser. Test with synthetic inputs and a mocked transport only.</p>
+        <p><a href="https://github.com/supermarsx/whatsapp-roll-bot/blob/main/docs/guide.md">Repository guide</a> · <a href="https://github.com/supermarsx/whatsapp-roll-bot/blob/main/contributing.md">Contributing</a> · <a href="https://github.com/supermarsx/whatsapp-roll-bot/blob/main/security.md">Security policy</a></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
