@@ -21,11 +21,11 @@ npm run build
 
 These commands do not connect to WhatsApp. Do not start the bot just to check the parser.
 
-| In-chat command | What it does |
-| --- | --- |
-| `!d20` | Roll one twenty-sided die |
-| `!roll 3d6` | Roll three six-sided dice when multi-roll is enabled |
-| `!help` | Show available commands |
+| In-chat command | What it does                                         |
+| --------------- | ---------------------------------------------------- |
+| `!d20`          | Roll one twenty-sided die                            |
+| `!roll 3d6`     | Roll three six-sided dice when multi-roll is enabled |
+| `!help`         | Show available commands                              |
 
 ## More
 

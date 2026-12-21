@@ -18,6 +18,6 @@ input.addEventListener('input', () => {
   status.textContent = words.length
     ? count === 0
       ? 'No matching sections.'
-      : (count + (count === 1 ? ' matching section.' : ' matching sections.'))
+      : count + (count === 1 ? ' matching section.' : ' matching sections.')
     : '';
 });
